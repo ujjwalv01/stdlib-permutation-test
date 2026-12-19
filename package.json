@@ -1,7 +1,7 @@
 {
   "name": "stdlib-permutation-test",
   "version": "1.0.0",
-  "description": "",
+  "description": "Is this difference real or just luck? A permutation test engine built with Stdlib-js.",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -12,7 +12,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "Apache-2.0",
   "bugs": {
     "url": "https://github.com/ujjwalv01/stdlib-permutation-test/issues"
   },
