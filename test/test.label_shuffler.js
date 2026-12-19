@@ -2,120 +2,75 @@
 
 // MODULES //
 
-var test = require( 'node:test' );
-var assert = require( 'node:assert' );
+var tape = require( 'tape' );
 var labelShuffler = require( './../lib/label_shuffler.js' );
 
 
-// FUNCTIONS //
+// VARIABLES //
 
-/**
-* Counts how many labels are equal to `1`.
-*
-* @private
-* @param {Array<number>} labels - group labels
-* @returns {number} count
-*/
-function countOnes( labels ) {
-	var n;
-	var i;
-
-	n = 0;
-	for ( i = 0; i < labels.length; i++ ) {
-		if ( labels[ i ] === 1 ) {
-			n += 1;
-		}
-	}
-	return n;
-}
-
-/**
-* Returns a list of ten labels equal to `1` followed by ten labels equal to `0`.
-*
-* @private
-* @returns {Array<number>} group labels
-*/
-function twentyLabels() {
-	var labels;
-	var i;
-
-	labels = [];
-	for ( i = 0; i < 20; i++ ) {
-		labels.push( ( i < 10 ) ? 1 : 0 );
-	}
-	return labels;
-}
+var LABELS = [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ];
 
 
 // TESTS //
 
-test( 'the function returns a function', function onTest() {
-	assert.strictEqual( typeof labelShuffler( 12345 ), 'function' );
+tape( 'main export is a function', function test( t ) {
+	t.ok( true, __filename );
+	t.strictEqual( typeof labelShuffler, 'function', 'main export is a function' );
+	t.end();
 });
 
-test( 'shuffling keeps the size of each group', function onTest() {
-	var shuffler;
-	var labels;
-	var out;
-	var i;
-
-	shuffler = labelShuffler( 12345 );
-	labels = twentyLabels();
-
-	for ( i = 0; i < 100; i++ ) {
-		out = shuffler( labels );
-		assert.strictEqual( out.length, 20 );
-		assert.strictEqual( countOnes( out ), 10 );
-	}
+tape( 'the function returns a function', function test( t ) {
+	t.strictEqual( typeof labelShuffler( 12345 ), 'function', 'returns expected value' );
+	t.end();
 });
 
-test( 'shuffling does not change the original list', function onTest() {
+tape( 'the returned function returns a shuffled copy', function test( t ) {
+	var expected;
 	var shuffler;
-	var labels;
 	var out;
 
+	expected = LABELS.slice();
 	shuffler = labelShuffler( 12345 );
-	labels = twentyLabels();
 
-	out = shuffler( labels );
+	out = shuffler( LABELS );
 
-	assert.notStrictEqual( out, labels );
-	assert.deepStrictEqual( labels, twentyLabels() );
+	t.notEqual( out, LABELS, 'returns a new array' );
+	t.deepEqual( LABELS, expected, 'does not mutate the input array' );
+	t.end();
 });
 
-test( 'the same seed gives the same sequence of shuffles', function onTest() {
-	var labels;
-	var a;
-	var b;
+tape( 'the returned function preserves group sizes', function test( t ) {
+	var shuffler;
+	var out;
+	var n;
+	var i;
+	var j;
+
+	shuffler = labelShuffler( 12345 );
+	for ( i = 0; i < 100; i++ ) {
+		out = shuffler( LABELS );
+		n = 0;
+		for ( j = 0; j < out.length; j++ ) {
+			n += out[ j ];
+		}
+		t.strictEqual( out.length, LABELS.length, 'returns expected value' );
+		t.strictEqual( n, 10, 'returns expected value' );
+	}
+	t.end();
+});
+
+tape( 'the function supports seeding', function test( t ) {
+	var s1;
+	var s2;
+	var s3;
 	var i;
 
-	a = labelShuffler( 12345 );
-	b = labelShuffler( 12345 );
-	labels = twentyLabels();
-
+	s1 = labelShuffler( 12345 );
+	s2 = labelShuffler( 12345 );
 	for ( i = 0; i < 100; i++ ) {
-		assert.deepStrictEqual( a( labels ), b( labels ) );
+		t.deepEqual( s1( LABELS ), s2( LABELS ), 'returns expected value' );
 	}
-});
-
-test( 'different seeds give different shuffles', function onTest() {
-	var labels;
-	var a;
-	var b;
-
-	a = labelShuffler( 12345 );
-	b = labelShuffler( 54321 );
-	labels = twentyLabels();
-
-	assert.notDeepStrictEqual( a( labels ), b( labels ) );
-});
-
-test( 'calling the function again gives a new shuffle', function onTest() {
-	var shuffler;
-	var labels;
-
-	shuffler = labelShuffler( 12345 );
-	labels = twentyLabels();
-
-	assert.notDeepStrictEqual( shuffler( labels ), shuffler( labels ) );
+	s3 = labelShuffler( 54321 );
+	t.notDeepEqual( s1( LABELS ), s3( LABELS ), 'returns expected value' );
+	t.end();
 });

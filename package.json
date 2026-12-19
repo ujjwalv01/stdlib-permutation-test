@@ -4,7 +4,7 @@
   "description": "Is this difference real or just luck? A permutation test engine built with Stdlib-js.",
   "main": "index.js",
   "scripts": {
-    "test": "node --test"
+    "test": "tape test/*.js"
   },
   "repository": {
     "type": "git",
@@ -20,5 +20,8 @@
   "dependencies": {
     "@stdlib/datasets-berndt-cps-wages-1985": "^0.2.3",
     "@stdlib/random-shuffle": "^0.2.3"
+  },
+  "devDependencies": {
+    "tape": "^5.11.0"
   }
 }
