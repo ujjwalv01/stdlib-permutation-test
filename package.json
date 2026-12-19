@@ -4,7 +4,7 @@
   "description": "Is this difference real or just luck? A permutation test engine built with Stdlib-js.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
