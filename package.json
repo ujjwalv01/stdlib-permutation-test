@@ -4,7 +4,8 @@
   "description": "Is this difference real or just luck? A permutation test engine built with Stdlib-js.",
   "main": "index.js",
   "scripts": {
-    "test": "tape test/*.js"
+    "test": "tape test/*.js",
+    "build": "esbuild page/index.js --bundle --minify --alias:buffer=./page/buffer.js --outfile=docs/bundle.js"
   },
   "repository": {
     "type": "git",
@@ -23,10 +24,13 @@
     "@stdlib/constants-float64-eps": "^0.2.3",
     "@stdlib/datasets-berndt-cps-wages-1985": "^0.2.3",
     "@stdlib/math-base-special-abs": "^0.2.3",
+    "@stdlib/math-base-special-round": "^0.3.1",
+    "@stdlib/random-base-normal": "^0.2.2",
     "@stdlib/random-shuffle": "^0.2.3",
     "@stdlib/string-format": "^0.2.3"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "tape": "^5.11.0"
   }
 }

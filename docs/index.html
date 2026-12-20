@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Is this difference real, or just luck?</title>
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<main>
+		<header>
+			<h1>Is this difference real, or just luck?</h1>
+			<p class="byline">A permutation test built with <a href="https://github.com/stdlib-js/stdlib">stdlib</a></p>
+		</header>
+
+		<section>
+			<h2>The classroom</h2>
+
+			<p class="todo">TEXT 1 (yours): the classroom story. Take a class, split it into two groups without looking, and measure the average height of each. Are the two averages equal?</p>
+
+			<figure id="class-demo" class="viz-root">
+				<div class="controls">
+					<button type="button" class="random">Split the class at random</button>
+					<button type="button" class="tallest">Pick the 15 tallest</button>
+				</div>
+				<div class="plot"></div>
+				<dl class="readout">
+					<div>
+						<dt class="how">Groups picked at random</dt>
+						<dd>Gap between the two averages: <strong class="gap"></strong></dd>
+					</div>
+					<div>
+						<dt>Last random gaps</dt>
+						<dd class="history"></dd>
+					</div>
+				</dl>
+				<figcaption>A made-up class of 30 students. Each dot is one student.</figcaption>
+			</figure>
+
+			<p class="todo">TEXT 2 (yours): what the reader should notice. Random groups always show some gap, but a small one. A group picked for height shows a much bigger one. So a gap is only interesting when it is bigger than what random groups give.</p>
+		</section>
+
+		<section>
+			<h2>The wage question</h2>
+
+			<p class="todo">TEXT 3 (yours): the 1985 survey of 534 workers, and the question. Is the gap below like the random splits, or like the 15 tallest?</p>
+
+			<div id="wage-summary" class="tiles">
+				<div class="tile union">
+					<div class="label">Union members</div>
+					<div class="value"></div>
+					<div class="size"></div>
+				</div>
+				<div class="tile nonunion">
+					<div class="label">Non-members</div>
+					<div class="value"></div>
+					<div class="size"></div>
+				</div>
+				<div class="tile difference">
+					<div class="label">Difference</div>
+					<div class="value"></div>
+					<div class="size">per hour</div>
+				</div>
+			</div>
+			<p class="source">Average hourly wage. Data: <code>@stdlib/datasets-berndt-cps-wages-1985</code>.</p>
+		</section>
+
+		<section>
+			<h2>Try it</h2>
+
+			<p class="todo">COMING NEXT: shuffle the union labels and watch the histogram fill.</p>
+		</section>
+	</main>
+	<script src="bundle.js"></script>
+</body>
+</html>
