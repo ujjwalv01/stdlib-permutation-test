@@ -6,8 +6,13 @@
 	--text-secondary: #666666;
 	--border: rgba(11, 11, 11, 0.10);
 	--axis: #c2c2c2;
+	--grid: #e7e7e7;
 	--series-1: #257de0;
 	--series-2: #f47230;
+	--accent: #6a4ce2;
+	--accent-hover: #5538cf;
+	--accent-text: #5538cf;
+	--accent-shadow: rgba(106, 76, 226, 0.35);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,8 +24,13 @@
 		--text-secondary: #9c9c9c;
 		--border: rgba(255, 255, 255, 0.10);
 		--axis: #474747;
+		--grid: #303030;
 		--series-1: #338ced;
 		--series-2: #e76624;
+		--accent: #6a4ce2;
+		--accent-hover: #7d63ea;
+		--accent-text: #a99bf3;
+		--accent-shadow: rgba(106, 76, 226, 0.5);
 	}
 }
 
@@ -43,6 +53,11 @@ main {
 	padding: 48px 20px 96px;
 }
 
+header {
+	padding-left: 16px;
+	border-left: 4px solid var(--accent);
+}
+
 h1 {
 	margin: 0 0 8px;
 	font-size: 2.1rem;
@@ -55,7 +70,12 @@ h2 {
 }
 
 a {
-	color: inherit;
+	color: var(--accent-text);
+	text-underline-offset: 3px;
+}
+
+a:hover {
+	text-decoration-thickness: 2px;
 }
 
 .byline,
@@ -69,10 +89,11 @@ figcaption {
 	margin: 0;
 }
 
-.todo {
+.note {
 	padding: 12px 16px;
-	border: 1px dashed var(--axis);
-	border-radius: 8px;
+	border-left: 4px solid var(--accent);
+	border-radius: 4px;
+	background: var(--surface);
 	color: var(--text-secondary);
 	font-size: 0.9rem;
 }
@@ -96,23 +117,32 @@ figcaption {
 }
 
 button {
-	padding: 8px 14px;
-	background: var(--surface);
-	border: 1px solid var(--axis);
+	padding: 9px 16px;
+	background: var(--accent);
+	border: 0;
 	border-radius: 8px;
-	color: var(--text-primary);
+	color: #ffffff;
 	font: inherit;
 	font-size: 0.9rem;
+	font-weight: 600;
 	cursor: pointer;
+	transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 button:hover {
-	border-color: var(--text-secondary);
+	background: var(--accent-hover);
+	transform: translateY(-2px);
+	box-shadow: 0 6px 14px var(--accent-shadow);
+}
+
+button:active {
+	transform: translateY(0) scale(0.97);
+	box-shadow: none;
 }
 
 button:focus-visible {
-	outline: 2px solid var(--series-1);
-	outline-offset: 2px;
+	outline: 2px solid var(--accent-text);
+	outline-offset: 3px;
 }
 
 .plot svg {
@@ -122,75 +152,62 @@ button:focus-visible {
 	margin-top: 8px;
 }
 
-.dot {
-	stroke: var(--surface);
-	stroke-width: 2px;
-	transition: transform 0.45s ease;
-}
-
-.g1 {
-	fill: var(--series-1);
-	stroke: var(--surface);
-}
-
-.g0 {
-	fill: var(--series-2);
-	stroke: var(--surface);
-}
-
-.mean {
-	stroke-width: 2px;
-	transition: transform 0.45s ease;
-}
-
-.mean.g1 {
-	stroke: var(--series-1);
-}
-
-.mean.g0 {
-	stroke: var(--series-2);
-}
-
-.swatch {
-	stroke: none;
-}
-
-.axis {
-	stroke: var(--axis);
-	stroke-width: 1px;
-}
-
-.tick,
-.name {
+.plot text {
 	fill: var(--text-secondary);
 	font-size: 12px;
-	font-variant-numeric: tabular-nums;
 }
 
-.name {
+.plot .name {
 	fill: var(--text-primary);
 	font-size: 13px;
 }
 
+.g1 {
+	fill: var(--series-1);
+	stroke: var(--series-1);
+}
+
+.g0 {
+	fill: var(--series-2);
+	stroke: var(--series-2);
+}
+
+.student {
+	stroke: var(--surface);
+	stroke-width: 1.5px;
+	cursor: pointer;
+	transition: transform 0.5s ease;
+}
+
+.student:hover {
+	stroke: var(--text-primary);
+}
+
+.mean {
+	stroke-width: 2px;
+	stroke-dasharray: 6 4;
+}
+
+.bracket {
+	stroke: var(--text-primary);
+	stroke-width: 2px;
+}
+
+.grid {
+	stroke: var(--grid);
+}
+
 .readout {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16px;
-	margin: 12px 0 0;
-}
-
-.readout dt {
-	color: var(--text-secondary);
-	font-size: 0.8rem;
-}
-
-.readout dd {
-	margin: 0;
+	margin: 8px 0 0;
 	font-size: 0.95rem;
 }
 
 .gap {
 	font-size: 1.3rem;
+}
+
+.tile.difference {
+	border-color: var(--accent);
 }
 
 .tiles {
@@ -224,15 +241,19 @@ code {
 }
 
 @media (max-width: 560px) {
-	.tiles,
-	.readout {
+	.tiles {
 		grid-template-columns: 1fr;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.dot,
-	.mean {
+	.student,
+	button {
 		transition: none;
+	}
+
+	button:hover,
+	button:active {
+		transform: none;
 	}
 }

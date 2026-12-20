@@ -16,34 +16,29 @@
 		<section>
 			<h2>The classroom</h2>
 
-			<p class="todo">TEXT 1 (yours): the classroom story. Take a class, split it into two groups without looking, and measure the average height of each. Are the two averages equal?</p>
+			<p>Imagine a class of 30 students. Split it into two groups of 15 without looking at anyone, and measure the average height of each group. Will the two averages be equal?</p>
+			<p>Try it. Each click on the first button makes a new random split.</p>
 
-			<figure id="class-demo" class="viz-root">
+			<figure id="class-demo">
 				<div class="controls">
 					<button type="button" class="random">Split the class at random</button>
 					<button type="button" class="tallest">Pick the 15 tallest</button>
 				</div>
 				<div class="plot"></div>
-				<dl class="readout">
-					<div>
-						<dt class="how">Groups picked at random</dt>
-						<dd>Gap between the two averages: <strong class="gap"></strong></dd>
-					</div>
-					<div>
-						<dt>Last random gaps</dt>
-						<dd class="history"></dd>
-					</div>
-				</dl>
-				<figcaption>A made-up class of 30 students. Each dot is one student.</figcaption>
+				<p class="readout"><span class="how"></span>. Gap between the two averages: <strong class="gap"></strong></p>
+				<p class="readout">Last random gaps: <span class="history"></span></p>
+				<figcaption>A made-up class of 30 students, each drawn at their height. Click a student to move them to the other group.</figcaption>
 			</figure>
 
-			<p class="todo">TEXT 2 (yours): what the reader should notice. Random groups always show some gap, but a small one. A group picked for height shows a much bigger one. So a gap is only interesting when it is bigger than what random groups give.</p>
+			<p>The two averages are almost never equal. Random groups always show some gap, but it is small, usually less than 4 cm.</p>
+			<p>Now press the second button. When one group is picked for its height, the gap jumps to about 10 cm, which is more than any random split is likely to give.</p>
+			<p>This is the idea behind the whole page. A gap alone tells us nothing, because luck always produces one. A gap becomes interesting only when it is clearly bigger than the gaps that random groups give.</p>
 		</section>
 
 		<section>
 			<h2>The wage question</h2>
 
-			<p class="todo">TEXT 3 (yours): the 1985 survey of 534 workers, and the question. Is the gap below like the random splits, or like the 15 tallest?</p>
+			<p>In 1985, a survey in the United States recorded the hourly wage of 534 workers. Some of them were union members and the rest were not.</p>
 
 			<div id="wage-summary" class="tiles">
 				<div class="tile union">
@@ -63,12 +58,15 @@
 				</div>
 			</div>
 			<p class="source">Average hourly wage. Data: <code>@stdlib/datasets-berndt-cps-wages-1985</code>.</p>
+
+			<p>Union members earned more on average. But we have just seen that two groups always differ a little. So which kind of gap is this one? Is it like the small gaps from the random splits, or like the big gap from the 15 tallest students?</p>
+			<p>To find out, we can do with the workers what we did with the class: mix up the labels many times and see how big a gap luck alone gives.</p>
 		</section>
 
 		<section>
 			<h2>Try it</h2>
 
-			<p class="todo">COMING NEXT: shuffle the union labels and watch the histogram fill.</p>
+			<p class="note">Coming next: shuffle the union labels and watch the histogram fill.</p>
 		</section>
 	</main>
 	<script src="bundle.js"></script>
