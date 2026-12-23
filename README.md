@@ -2,7 +2,7 @@
 
 A permutation test engine built with [stdlib][stdlib].
 
-> **Status:** work in progress. The data loading example works today. The engine is being built step by step (see [Roadmap](#roadmap)).
+> **Status:** work in progress. The loop version of the engine works today. The matrix version and the checks come next (see [Roadmap](#roadmap)).
 
 ## The problem
 
@@ -34,7 +34,7 @@ The real difference is 3. There are only 20 ways to choose which three people ar
 
 The p-value is 4 / 20 = **0.20**. Luck alone gives a gap this big one time in five, so six people are not enough to call it real.
 
-With 534 people there are far too many combinations to check, so the engine will use thousands of random shuffles instead.
+With 534 people there are far too many combinations to check, so the engine uses thousands of random shuffles instead. On the six people, 10,000 random shuffles give 0.1975, close to the exact 0.20 (`node examples/p-value.js`).
 
 ## Try it
 
@@ -44,21 +44,25 @@ You need [Node.js][node-js].
 git clone https://github.com/ujjwalv01/stdlib-permutation-test.git
 cd stdlib-permutation-test
 npm install
-node examples/load-data.js
+node examples/union-wages.js
 ```
 
 Output:
 
 ```text
-Union:     96 people, average wage $10.80
-Non-union: 438 people, average wage $8.64
-Difference: $2.16
+Union minus non-union:  $2.16 per hour
+Largest shuffled gap:   $2.75 per hour
+p-value:                0.0004 (10000 shuffles)
 ```
+
+Only 3 of the 10,000 shuffles gave a gap as big as the real one. The engine adds one to both counts, so the p-value is (3 + 1) / (10,000 + 1) and can never be exactly zero. Luck alone rarely produces a gap this big.
+
+To see the group sizes and averages, run `node examples/load-data.js`.
 
 ## Roadmap
 
 - [x] Load the data and measure the real difference
-- [ ] Shuffle the labels in a loop and compute a p-value
+- [x] Shuffle the labels in a loop and compute a p-value
 - [ ] Compute all shuffles at once with a single matrix multiplication (`dgemm`)
 - [ ] Compare several measurements at once, corrected for testing many things
 - [ ] Check the results against a t-test and against pure noise
