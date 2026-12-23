@@ -70,6 +70,26 @@ To see the group sizes and averages, run `node examples/load-data.js`.
 - [ ] Check the results against a t-test and against pure noise
 - [ ] Interactive page that shows the shuffles as they happen
 
+## stdlib packages used
+
+The project uses 11 stdlib packages. Each one is a small standalone package, so the web page only loads what it needs.
+
+| Package | Used for | Where |
+| ------- | -------- | ----- |
+| [`@stdlib/datasets-berndt-cps-wages-1985`][@stdlib/datasets-berndt-cps-wages-1985] | The survey data: the wage and union membership of 534 workers | examples, page |
+| [`@stdlib/random-shuffle`][@stdlib/random-shuffle] | Shuffling the labels, with a seed so that every run gives the same shuffles | `lib/label_shuffler.js` |
+| [`@stdlib/array-base-copy`][@stdlib/array-base-copy] | Making one working copy of the labels, so the caller's array is never changed | `lib/permutation_distribution.js`, `lib/weights_matrix.js` |
+| [`@stdlib/array-float64`][@stdlib/array-float64] | Storing the shuffled differences and the matrix of weights | `lib`, tests |
+| [`@stdlib/math-base-special-abs`][@stdlib/math-base-special-abs] | Comparing the size of gaps in either direction | `lib/p_value.js`, examples, page, tests |
+| [`@stdlib/constants-float64-eps`][@stdlib/constants-float64-eps] | Allowing for rounding error, so that a shuffled gap equal to the real one is still counted | `lib/p_value.js` |
+| [`@stdlib/assert-is-positive-integer`][@stdlib/assert-is-positive-integer] | Checking that the number of shuffles is a whole number above zero | `lib` |
+| [`@stdlib/string-format`][@stdlib/string-format] | Writing error messages | `lib` |
+| [`@stdlib/stats-strided-dmaxabs`][@stdlib/stats-strided-dmaxabs] | Finding the largest shuffled gap | `examples/union-wages.js` |
+| [`@stdlib/random-base-normal`][@stdlib/random-base-normal] | Making up the heights of the 30 students in the classroom demo (average 165 cm) | `page/class_demo.js` |
+| [`@stdlib/math-base-special-round`][@stdlib/math-base-special-round] | Rounding those heights to whole centimeters | `page/class_demo.js` |
+
+Planned for the next steps: `@stdlib/blas-base-dgemm` for the matrix version, and `@stdlib/stats-ttest2` and `@stdlib/stats-padjust` for the checks.
+
 ## Good to know
 
 - **About the data:** the workers come from the [1985 Current Population Survey][cps], available in stdlib as `@stdlib/datasets-berndt-cps-wages-1985`. In the published package, the `union` values are the opposite of the original source, so this project treats `0` as a union member.
@@ -102,3 +122,15 @@ To see the group sizes and averages, run `node examples/load-data.js`.
 [stdlib]: https://github.com/stdlib-js/stdlib
 [node-js]: https://nodejs.org
 [cps]: http://lib.stat.cmu.edu/datasets/CPS_85_Wages
+
+[@stdlib/datasets-berndt-cps-wages-1985]: https://www.npmjs.com/package/@stdlib/datasets-berndt-cps-wages-1985
+[@stdlib/random-shuffle]: https://www.npmjs.com/package/@stdlib/random-shuffle
+[@stdlib/array-base-copy]: https://www.npmjs.com/package/@stdlib/array-base-copy
+[@stdlib/array-float64]: https://www.npmjs.com/package/@stdlib/array-float64
+[@stdlib/math-base-special-abs]: https://www.npmjs.com/package/@stdlib/math-base-special-abs
+[@stdlib/constants-float64-eps]: https://www.npmjs.com/package/@stdlib/constants-float64-eps
+[@stdlib/assert-is-positive-integer]: https://www.npmjs.com/package/@stdlib/assert-is-positive-integer
+[@stdlib/string-format]: https://www.npmjs.com/package/@stdlib/string-format
+[@stdlib/stats-strided-dmaxabs]: https://www.npmjs.com/package/@stdlib/stats-strided-dmaxabs
+[@stdlib/random-base-normal]: https://www.npmjs.com/package/@stdlib/random-base-normal
+[@stdlib/math-base-special-round]: https://www.npmjs.com/package/@stdlib/math-base-special-round
