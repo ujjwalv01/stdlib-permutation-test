@@ -2,7 +2,14 @@
 
 A permutation test engine built with [stdlib][stdlib].
 
-> **Status:** work in progress. The loop version of the engine works today. The matrix version and the checks come next (see [Roadmap](#roadmap)).
+> **Status:** work in progress. The loop version of the engine works, with tests and examples. The matrix version (`dgemm`), the checks and the interactive page come next (see [Roadmap](#roadmap)).
+
+## Contents
+
+- **Start here:** [The problem](#the-problem) · [The idea](#the-idea) · [A tiny example](#a-tiny-example) · [Try it](#try-it) · [How the engine works](#how-the-engine-works)
+- **Details:** [Examples](#examples) · [Use it in your own code](#use-it-in-your-own-code) · [Tests](#tests) · [The web page](#the-web-page) · [Project layout](#project-layout)
+- **stdlib:** [stdlib packages used](#stdlib-packages-used) · [Found in stdlib along the way](#found-in-stdlib-along-the-way)
+- **More:** [Roadmap](#roadmap) · [Good to know](#good-to-know) · [Terms](#terms)
 
 ## The problem
 
@@ -40,7 +47,7 @@ With 534 people there are far too many combinations to check, so the engine uses
 
 ## Try it
 
-You need [Node.js][node-js].
+You need [Node.js][node-js]. The project is tested with Node.js 24.
 
 ```bash
 git clone https://github.com/ujjwalv01/stdlib-permutation-test.git
@@ -59,16 +66,143 @@ p-value:                0.0004 (10000 shuffles)
 
 Only 3 of the 10,000 shuffles gave a gap as big as the real one. The engine adds one to both counts, so the p-value is (3 + 1) / (10,000 + 1) and can never be exactly zero. Luck alone rarely produces a gap this big.
 
-To see the group sizes and averages, run `node examples/load-data.js`.
+## How the engine works
 
-## Roadmap
+The engine is four small functions in `lib/`, one for each step of [the idea](#the-idea):
 
-- [x] Load the data and measure the real difference
-- [x] Shuffle the labels in a loop and compute a p-value
-- [ ] Compute all shuffles at once with a single matrix multiplication (`dgemm`)
-- [ ] Compare several measurements at once, corrected for testing many things
-- [ ] Check the results against a t-test and against pure noise
-- [ ] Interactive page that shows the shuffles as they happen
+| Step | Function | File | What it does |
+| ---- | -------- | ---- | ------------ |
+| 1. Measure | `meanDifference( x, labels )` | `lib/mean_difference.js` | Returns the average of group `1` minus the average of group `0`. |
+| 2. Shuffle | `labelShuffler( seed )` | `lib/label_shuffler.js` | Returns a function that shuffles the labels in place, using `@stdlib/random-shuffle` with a fixed seed. Both groups keep their size. |
+| 3. Repeat | `permutationDistribution( x, labels, B, seed )` | `lib/permutation_distribution.js` | Shuffles one copy of the labels `B` times and measures the difference after each shuffle. Returns the `B` differences in a `Float64Array`. |
+| 4. Compare | `pValue( observed, dist )` | `lib/p_value.js` | Counts the shuffled differences that are at least as big as the real one, in either direction, and applies the +1 rule. |
+
+This is the **loop version**: it measures one shuffle at a time.
+
+### The matrix version (in progress)
+
+The matrix version will measure all shuffles in one step, in two parts:
+
+1. **Weights** (done: `weightsMatrix( labels, B, seed )` in `lib/weights_matrix.js`). Each shuffle becomes a row of weights: 1/n1 for each person in the first group and −1/n0 for each person in the second, where n1 and n0 are the group sizes. Multiplying a row by the values and adding up gives that shuffle's difference in averages.
+2. **One multiplication** (next). Multiplying the whole matrix of weights by the values gives the difference for every shuffle at once. This is a single call to stdlib's `dgemm`.
+
+For the six people, the first shuffle puts persons 1, 4 and 5 in the first group:
+
+```text
+values:    10     12     14      8      9     10
+weights:   1/3   -1/3   -1/3    1/3    1/3   -1/3
+
+(10 - 12 - 14 + 8 + 9 - 10) / 3 = -3
+```
+
+That is the same -3 that the loop version gives for this shuffle (`node examples/weights-matrix.js`). With several measurements as columns (wage, education, experience, age), the same single multiplication gives every shuffle's difference for every measurement.
+
+## Examples
+
+Run any example with `node examples/<name>.js`.
+
+| Example | What it shows |
+| ------- | ------------- |
+| `load-data.js` | The group sizes and average wages in the survey |
+| `shuffle-labels.js` | Five shuffles of the six-person labels, and the difference after each one |
+| `permutation-distribution.js` | How often each difference appears in 10,000 shuffles of the six people, as a text histogram |
+| `p-value.js` | The exact p-value from all 20 splits, next to the estimate from 10,000 shuffles |
+| `union-wages.js` | The full test on the 534 workers |
+| `weights-matrix.js` | The weights for five shuffles, and that each row gives the same difference as the loop version |
+
+For example, `node examples/permutation-distribution.js` shows what luck alone looks like for the six people:
+
+```text
+difference   count
+     -3.00    1051   #####################
+     -2.33     481   ##########
+     -1.67    1033   #####################
+     -1.00     938   ###################
+     -0.33    1463   #############################
+      0.33    1465   #############################
+      1.00    1043   #####################
+      1.67     993   ####################
+      2.33     507   ##########
+      3.00    1026   #####################
+```
+
+The real difference, 3, sits at the edge. About one shuffle in five reaches -3 or 3, which is where the p-value of 0.20 comes from.
+
+## Use it in your own code
+
+The functions are not published on npm. Require them from the cloned folder:
+
+```javascript
+var meanDifference = require( './lib/mean_difference.js' );
+var permutationDistribution = require( './lib/permutation_distribution.js' );
+var pValue = require( './lib/p_value.js' );
+
+// One value per person, and a label for each person: `1` for the first group, `0` for the second
+var x = [ 10.0, 12.0, 14.0, 8.0, 9.0, 10.0 ];
+var labels = [ 1, 1, 1, 0, 0, 0 ];
+
+var observed = meanDifference( x, labels );
+// returns 3.0
+
+var dist = permutationDistribution( x, labels, 10000, 12345 );
+// returns <Float64Array> with 10,000 differences
+
+var p = pValue( observed, dist );
+// returns ~0.208
+```
+
+Each function is described in [How the engine works](#how-the-engine-works).
+
+## Tests
+
+```bash
+npm test
+```
+
+There are 32 tests in five files, written with [tape][tape] (1,761 checks). Among other things, they check that:
+
+- the difference in averages is right for groups of different sizes, and is `NaN` when a group is empty;
+- shuffles keep the group sizes, and the same seed gives the same shuffles;
+- the estimate from 10,000 shuffles is within 0.01 of the exact p-value for the six people;
+- the p-value is never zero, and shuffled gaps that differ from the real one only by rounding error are still counted;
+- every row of the matrix of weights gives the same difference as the loop version.
+
+## The web page
+
+`docs/index.html` explains the idea as a short article with live demos. The demos run stdlib in the browser.
+
+- **The classroom:** split a made-up class of 30 students at random, or pick the 15 tallest, and compare the gap between the two average heights.
+- **The wage question:** the average wage of each group in the survey.
+- **Try it** (coming next): shuffle the union labels and watch a histogram of the gaps fill up.
+
+The built page is in `docs/`, so you can open `docs/index.html` in a browser directly. After changing anything in `page/`, rebuild it:
+
+```bash
+npm run build
+```
+
+The build uses [esbuild][esbuild] to bundle the page code and its stdlib packages into `docs/bundle.js`. The page is not online yet.
+
+## Project layout
+
+```text
+lib/
+  mean_difference.js           difference in averages between two groups
+  label_shuffler.js            seeded shuffle of the labels, in place
+  permutation_distribution.js  the difference for each of B shuffles (loop version)
+  p_value.js                   two-sided p-value with the +1 rule
+  weights_matrix.js            one row of weights per shuffle (matrix version)
+examples/                      scripts you can run (see Examples)
+test/                          one test file for each file in lib/
+page/
+  index.js                     starts the page
+  class_demo.js                the classroom demo
+  wage_summary.js              the wage averages
+  buffer.js                    stand-in for a Node.js module that browsers do not have
+docs/
+  index.html, style.css        the web page
+  bundle.js                    page code, built by `npm run build`
+```
 
 ## stdlib packages used
 
@@ -90,10 +224,29 @@ The project uses 11 stdlib packages. Each one is a small standalone package, so 
 
 Planned for the next steps: `@stdlib/blas-base-dgemm` for the matrix version, and `@stdlib/stats-ttest2` and `@stdlib/stats-padjust` for the checks.
 
+## Found in stdlib along the way
+
+| What | What happened |
+| ---- | ------------- |
+| In `@stdlib/datasets-berndt-cps-wages-1985`, the `0` and `1` values of the `union` and `married` columns were the opposite of the [original source][cps]. The docs also said the wages were log-transformed, but they are plain dollars per hour. | Reported, confirmed by a maintainer, and fixed in stdlib [#17667][pr-17667]. The npm package still has the old data, so this project treats `union === 0` as a union member until a new release. |
+| `@stdlib/random-shuffle` makes its default copy (`copy: 'shallow'`) with the general-purpose `utils/copy`. Here, that was about 5 times slower than shuffling in place. | The engine shuffles one working copy in place (`copy: 'none'`). 10,000 shuffles of the 534 workers went from about 1.6 seconds to about 0.15 seconds. |
+
+## Roadmap
+
+- [x] Load the data and measure the real difference
+- [x] Shuffle the labels in a loop and compute a p-value
+- [ ] Compute all shuffles at once with a single matrix multiplication (`dgemm`)
+- [ ] Compare several measurements at once, corrected for testing many things
+- [ ] Check the results against a t-test and against pure noise
+- [ ] Interactive page that shows the shuffles as they happen
+
 ## Good to know
 
-- **About the data:** the workers come from the [1985 Current Population Survey][cps], available in stdlib as `@stdlib/datasets-berndt-cps-wages-1985`. In the published package, the `union` values are the opposite of the original source, so this project treats `0` as a union member.
+- **About the data:** the workers come from the [1985 Current Population Survey][cps], available in stdlib as `@stdlib/datasets-berndt-cps-wages-1985`. Until a new npm release, this project treats `0` in the `union` column as a union member (see [Found in stdlib along the way](#found-in-stdlib-along-the-way)).
 - **What a permutation test cannot say:** it can show that a difference is unlikely to be luck, but not what caused it. Union members in this survey were also older and more experienced on average.
+- **Two-sided test:** gaps in either direction count. The test asks "is there a difference?", not "is the first group higher?".
+- **The p-value is an estimate:** with 10,000 shuffles, it is usually within about 0.01 of the exact value. More shuffles bring it closer.
+- **When shuffling is fair:** the test assumes that, if the labels meant nothing, any person could have had any label. Data in pairs (such as before and after) or in time order need a different kind of shuffle.
 
 ## Terms
 
@@ -122,6 +275,9 @@ Planned for the next steps: `@stdlib/blas-base-dgemm` for the matrix version, an
 [stdlib]: https://github.com/stdlib-js/stdlib
 [node-js]: https://nodejs.org
 [cps]: http://lib.stat.cmu.edu/datasets/CPS_85_Wages
+[tape]: https://github.com/tape-testing/tape
+[esbuild]: https://esbuild.github.io
+[pr-17667]: https://github.com/stdlib-js/stdlib/pull/17667
 
 [@stdlib/datasets-berndt-cps-wages-1985]: https://www.npmjs.com/package/@stdlib/datasets-berndt-cps-wages-1985
 [@stdlib/random-shuffle]: https://www.npmjs.com/package/@stdlib/random-shuffle
