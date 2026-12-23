@@ -72,14 +72,16 @@ tape( 'the function returns one difference in means per permutation', function t
 
 tape( 'the function returns the same values as shuffling the labels one permutation at a time', function test( t ) {
 	var shuffler;
+	var labels;
 	var out;
 	var i;
 
 	out = permutationDistribution( X, LABELS, 100, 12345 );
 
+	labels = LABELS.slice();
 	shuffler = labelShuffler( 12345 );
 	for ( i = 0; i < out.length; i++ ) {
-		t.strictEqual( out[ i ], meanDifference( X, shuffler( LABELS ) ), 'returns expected value' );
+		t.strictEqual( out[ i ], meanDifference( X, shuffler( labels ) ), 'returns expected value' );
 	}
 	t.end();
 });

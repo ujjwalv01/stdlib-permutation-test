@@ -34,7 +34,7 @@ The real difference is 3. There are only 20 ways to choose which three people ar
 
 The p-value is 4 / 20 = **0.20**. Luck alone gives a gap this big one time in five, so six people are not enough to call it real.
 
-With 534 people there are far too many combinations to check, so the engine uses thousands of random shuffles instead. On the six people, 10,000 random shuffles give 0.1975, close to the exact 0.20 (`node examples/p-value.js`).
+With 534 people there are far too many combinations to check, so the engine uses thousands of random shuffles instead. On the six people, 10,000 random shuffles give 0.2078, close to the exact 0.20 (`node examples/p-value.js`).
 
 ## Try it
 
@@ -51,7 +51,7 @@ Output:
 
 ```text
 Union minus non-union:  $2.16 per hour
-Largest shuffled gap:   $2.75 per hour
+Largest shuffled gap:   $2.54 per hour
 p-value:                0.0004 (10000 shuffles)
 ```
 
