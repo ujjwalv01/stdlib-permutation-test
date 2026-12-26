@@ -81,10 +81,10 @@ This is the **loop version**: it measures one shuffle at a time.
 
 ### The matrix version (in progress)
 
-The matrix version will measure all shuffles in one step, in two parts:
+The matrix version measures all shuffles in one step, in two parts:
 
-1. **Weights** (done: `weightsMatrix( labels, B, seed )` in `lib/weights_matrix.js`). Each shuffle becomes a row of weights: 1/n1 for each person in the first group and −1/n0 for each person in the second, where n1 and n0 are the group sizes. Multiplying a row by the values and adding up gives that shuffle's difference in averages.
-2. **One multiplication** (next). Multiplying the whole matrix of weights by the values gives the difference for every shuffle at once. This is a single call to stdlib's `dgemm`.
+1. **Weights**: `weightsMatrix( labels, B, seed )` in `lib/weights_matrix.js`. Each shuffle becomes a row of weights: 1/n1 for each person in the first group and −1/n0 for each person in the second, where n1 and n0 are the group sizes. Multiplying a row by the values and adding up gives that shuffle's difference in averages.
+2. **One multiplication**: `matrixDistribution( x, labels, B, seed )` in `lib/matrix_distribution.js`. Multiplying the whole matrix of weights by the values gives the difference for every shuffle at once. This is a single call to stdlib's `dgemm`.
 
 For the six people, the first shuffle puts persons 1, 4 and 5 in the first group:
 
@@ -95,7 +95,11 @@ weights:   1/3   -1/3   -1/3    1/3    1/3   -1/3
 (10 - 12 - 14 + 8 + 9 - 10) / 3 = -3
 ```
 
-That is the same -3 that the loop version gives for this shuffle (`node examples/weights-matrix.js`). With several measurements as columns (wage, education, experience, age), the same single multiplication gives every shuffle's difference for every measurement.
+That is the same -3 that the loop version gives for this shuffle (`node examples/weights-matrix.js`).
+
+Both versions use the same shuffles for the same seed, so their results can be compared directly. For 1,000 shuffles of the 534 workers, they agree to within 6.4e-15 (`node examples/matrix-distribution.js`). The small difference is rounding error, because the two versions add the numbers up in a different order.
+
+The values are a matrix too, with one row per person and one column per measurement. With several measurements as columns (wage, education, experience, age), the same single multiplication gives every shuffle's difference for every measurement. Still to do: running 10,000 shuffles in batches, and using several measurements on the wage data.
 
 ## Examples
 
@@ -109,6 +113,7 @@ Run any example with `node examples/<name>.js`.
 | `p-value.js` | The exact p-value from all 20 splits, next to the estimate from 10,000 shuffles |
 | `union-wages.js` | The full test on the 534 workers |
 | `weights-matrix.js` | The weights for five shuffles, and that each row gives the same difference as the loop version |
+| `matrix-distribution.js` | The loop version next to the matrix version, for the six people and for 1,000 shuffles of the 534 workers |
 
 For example, `node examples/permutation-distribution.js` shows what luck alone looks like for the six people:
 
@@ -159,13 +164,14 @@ Each function is described in [How the engine works](#how-the-engine-works).
 npm test
 ```
 
-There are 32 tests in five files, written with [tape][tape] (1,761 checks). Among other things, they check that:
+There are 40 tests in six files, written with [tape][tape] (2,981 checks). Among other things, they check that:
 
 - the difference in averages is right for groups of different sizes, and is `NaN` when a group is empty;
 - shuffles keep the group sizes, and the same seed gives the same shuffles;
 - the estimate from 10,000 shuffles is within 0.01 of the exact p-value for the six people;
 - the p-value is never zero, and shuffled gaps that differ from the real one only by rounding error are still counted;
-- every row of the matrix of weights gives the same difference as the loop version.
+- every row of the matrix of weights gives the same difference as the loop version;
+- the matrix version gives the same differences as the loop version, for one measurement and for two.
 
 ## The web page
 
@@ -192,6 +198,7 @@ lib/
   permutation_distribution.js  the difference for each of B shuffles (loop version)
   p_value.js                   two-sided p-value with the +1 rule
   weights_matrix.js            one row of weights per shuffle (matrix version)
+  matrix_distribution.js       the difference for each of B shuffles (matrix version)
 examples/                      scripts you can run (see Examples)
 test/                          one test file for each file in lib/
 page/
@@ -206,23 +213,24 @@ docs/
 
 ## stdlib packages used
 
-The project uses 11 stdlib packages. Each one is a small standalone package, so the web page only loads what it needs.
+The project uses 12 stdlib packages. Each one is a small standalone package, so the web page only loads what it needs.
 
 | Package | Used for | Where |
 | ------- | -------- | ----- |
 | [`@stdlib/datasets-berndt-cps-wages-1985`][@stdlib/datasets-berndt-cps-wages-1985] | The survey data: the wage and union membership of 534 workers | examples, page |
 | [`@stdlib/random-shuffle`][@stdlib/random-shuffle] | Shuffling the labels, with a seed so that every run gives the same shuffles | `lib/label_shuffler.js` |
 | [`@stdlib/array-base-copy`][@stdlib/array-base-copy] | Making one working copy of the labels, so the caller's array is never changed | `lib/permutation_distribution.js`, `lib/weights_matrix.js` |
-| [`@stdlib/array-float64`][@stdlib/array-float64] | Storing the shuffled differences and the matrix of weights | `lib`, tests |
+| [`@stdlib/blas-base-dgemm`][@stdlib/blas-base-dgemm] | Multiplying the matrix of weights by the values, which gives the difference for every shuffle in one call | `lib/matrix_distribution.js` |
+| [`@stdlib/array-float64`][@stdlib/array-float64] | Storing the values, the shuffled differences and the matrix of weights | `lib`, examples, tests |
 | [`@stdlib/math-base-special-abs`][@stdlib/math-base-special-abs] | Comparing the size of gaps in either direction | `lib/p_value.js`, examples, page, tests |
 | [`@stdlib/constants-float64-eps`][@stdlib/constants-float64-eps] | Allowing for rounding error, so that a shuffled gap equal to the real one is still counted | `lib/p_value.js` |
 | [`@stdlib/assert-is-positive-integer`][@stdlib/assert-is-positive-integer] | Checking that the number of shuffles is a whole number above zero | `lib` |
 | [`@stdlib/string-format`][@stdlib/string-format] | Writing error messages | `lib` |
-| [`@stdlib/stats-strided-dmaxabs`][@stdlib/stats-strided-dmaxabs] | Finding the largest shuffled gap | `examples/union-wages.js` |
+| [`@stdlib/stats-strided-dmaxabs`][@stdlib/stats-strided-dmaxabs] | Finding the largest shuffled gap, and the largest disagreement between the loop and matrix versions | `examples/union-wages.js`, `examples/matrix-distribution.js` |
 | [`@stdlib/random-base-normal`][@stdlib/random-base-normal] | Making up the heights of the 30 students in the classroom demo (average 165 cm) | `page/class_demo.js` |
 | [`@stdlib/math-base-special-round`][@stdlib/math-base-special-round] | Rounding those heights to whole centimeters | `page/class_demo.js` |
 
-Planned for the next steps: `@stdlib/blas-base-dgemm` for the matrix version, and `@stdlib/stats-ttest2` and `@stdlib/stats-padjust` for the checks.
+Planned for the next steps: `@stdlib/stats-ttest2` and `@stdlib/stats-padjust` for the checks.
 
 ## Found in stdlib along the way
 
@@ -235,7 +243,7 @@ Planned for the next steps: `@stdlib/blas-base-dgemm` for the matrix version, an
 
 - [x] Load the data and measure the real difference
 - [x] Shuffle the labels in a loop and compute a p-value
-- [ ] Compute all shuffles at once with a single matrix multiplication (`dgemm`)
+- [x] Compute all shuffles at once with a single matrix multiplication (`dgemm`)
 - [ ] Compare several measurements at once, corrected for testing many things
 - [ ] Check the results against a t-test and against pure noise
 - [ ] Interactive page that shows the shuffles as they happen
@@ -282,6 +290,7 @@ Planned for the next steps: `@stdlib/blas-base-dgemm` for the matrix version, an
 [@stdlib/datasets-berndt-cps-wages-1985]: https://www.npmjs.com/package/@stdlib/datasets-berndt-cps-wages-1985
 [@stdlib/random-shuffle]: https://www.npmjs.com/package/@stdlib/random-shuffle
 [@stdlib/array-base-copy]: https://www.npmjs.com/package/@stdlib/array-base-copy
+[@stdlib/blas-base-dgemm]: https://www.npmjs.com/package/@stdlib/blas-base-dgemm
 [@stdlib/array-float64]: https://www.npmjs.com/package/@stdlib/array-float64
 [@stdlib/math-base-special-abs]: https://www.npmjs.com/package/@stdlib/math-base-special-abs
 [@stdlib/constants-float64-eps]: https://www.npmjs.com/package/@stdlib/constants-float64-eps

@@ -22,6 +22,7 @@
     "@stdlib/array-base-copy": "^0.2.3",
     "@stdlib/array-float64": "^0.2.3",
     "@stdlib/assert-is-positive-integer": "^0.2.3",
+    "@stdlib/blas-base-dgemm": "^0.1.1",
     "@stdlib/constants-float64-eps": "^0.2.3",
     "@stdlib/datasets-berndt-cps-wages-1985": "^0.2.3",
     "@stdlib/math-base-special-abs": "^0.2.3",
